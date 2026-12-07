@@ -562,6 +562,7 @@ class ViewRequest extends React.Component {
     const cancellationReasonMap = keyBy(cancellationReasons, 'id');
     const isRequestValid = isValidRequest(request);
     const isDCBTransaction = isVirtualPatron(requester) || isVirtualItem(request?.instanceId, request?.holdingsRecordId);
+    const isValidNotDCBTransaction = isRequestValid && !isDCBTransaction;
 
     let deliveryAddressDetail;
     let selectedDelivery = false;
@@ -627,7 +628,6 @@ class ViewRequest extends React.Component {
         );
       }
 
-      const isValidNotDCBTransaction = isRequestValid && !isDCBTransaction;
       const isEditButtonVisible = isValidNotDCBTransaction && stripes.hasPerm('ui-requests.edit') && !isEcsIntermediateRequestInCentralTenant;
       const isCancelButtonVisible = stripes.hasPerm('ui-requests.edit') && !isEcsIntermediateRequestInCentralTenant;
       const isDuplicateButtonVisible = isValidNotDCBTransaction && !isMoveAndDuplicateHidden && stripes.hasPerm('ui-requests.create');
@@ -846,6 +846,7 @@ class ViewRequest extends React.Component {
                         <PositionLink
                           request={request}
                           isTlrEnabled={titleLevelRequestsFeatureEnabled}
+                          isValidNotDCBTransaction={isValidNotDCBTransaction}
                         />
                   }
                     />
