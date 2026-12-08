@@ -16,11 +16,16 @@ import {
 export default function PositionLink({
   request,
   isTlrEnabled,
+  isValidNotDCBTransaction,
 }) {
   const { formatMessage } = useIntl();
   const queuePosition = get(request, 'position');
   const id = request[isTlrEnabled ? 'instanceId' : 'itemId'];
   const openRequestsPath = `/requests?filters=${openRequestStatusFilters}&query=${id}&sort=${REQUEST_DATE}`;
+
+  if (isValidNotDCBTransaction === false) {
+    return <NoValue />;
+  }
 
   return requestOpenStatuses.includes(request.status)
     ? (
@@ -43,4 +48,5 @@ PositionLink.propTypes = {
     numberOfReorderableRequests: PropTypes.number,
   }),
   isTlrEnabled: PropTypes.bool,
+  isValidNotDCBTransaction: PropTypes.bool,
 };

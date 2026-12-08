@@ -24,6 +24,7 @@ import MoveRequestManager from './MoveRequestManager';
 import CancelRequestDialog from './CancelRequestDialog';
 import UserDetail from './UserDetail';
 import ItemDetail from './ItemDetail';
+import PositionLink from './PositionLink';
 import {
   INVALID_REQUEST_HARDCODED_ID,
   requestStatuses,
@@ -1499,6 +1500,75 @@ describe('ViewRequest', () => {
 
     it('should return true for intermediate request in central tenant', () => {
       expect(shouldHideMoveAndDuplicate(stripes, false, false, false, true)).toBe(true);
+    });
+  });
+
+  describe('PositionLink props', () => {
+    it('should pass isValidNotDCBTransaction as true for a valid non-DCB request', () => {
+      PositionLink.mockClear();
+      renderViewRequest({
+        ...defaultProps,
+        joinRequest: () => Promise.resolve(openRequest),
+        resources: {
+          selectedRequest: {
+            hasLoaded: true,
+            records: [openRequest],
+          },
+        },
+      });
+
+      expect(PositionLink).toHaveBeenCalledWith(
+        expect.objectContaining({ isValidNotDCBTransaction: true }),
+        {}
+      );
+    });
+
+    it('should pass isValidNotDCBTransaction as false for a DCB lending request', () => {
+      const record = {
+        ...mockedRequestWithDCBUser,
+        status: requestStatuses.NOT_YET_FILLED,
+      };
+
+      PositionLink.mockClear();
+      renderViewRequest({
+        ...defaultDCBLendingProps,
+        joinRequest: () => Promise.resolve(record),
+        resources: {
+          selectedRequest: {
+            hasLoaded: true,
+            records: [record],
+          },
+        },
+      });
+
+      expect(PositionLink).toHaveBeenCalledWith(
+        expect.objectContaining({ isValidNotDCBTransaction: false }),
+        {}
+      );
+    });
+
+    it('should pass isValidNotDCBTransaction as false for an invalid request', () => {
+      const record = {
+        ...openRequest,
+        instanceId: INVALID_REQUEST_HARDCODED_ID,
+      };
+
+      PositionLink.mockClear();
+      renderViewRequest({
+        ...defaultProps,
+        joinRequest: () => Promise.resolve(record),
+        resources: {
+          selectedRequest: {
+            hasLoaded: true,
+            records: [record],
+          },
+        },
+      });
+
+      expect(PositionLink).toHaveBeenCalledWith(
+        expect.objectContaining({ isValidNotDCBTransaction: false }),
+        {}
+      );
     });
   });
 });
