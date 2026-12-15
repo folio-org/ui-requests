@@ -530,6 +530,7 @@ class ViewRequest extends React.Component {
     const cancellationReasonMap = keyBy(cancellationReasons, 'id');
     const isRequestValid = isValidRequest(request);
     const isDCBTransaction = isVirtualPatron(requester) || isVirtualItem(request?.instanceId, request?.holdingsRecordId);
+    const isValidNotDCBTransaction = isRequestValid && !isDCBTransaction;
 
     let deliveryAddressDetail;
     let selectedDelivery = false;
@@ -807,6 +808,7 @@ class ViewRequest extends React.Component {
                         <PositionLink
                           request={request}
                           isTlrEnabled={titleLevelRequestsFeatureEnabled}
+                          isValidNotDCBTransaction={isValidNotDCBTransaction}
                         />
                   }
                     />

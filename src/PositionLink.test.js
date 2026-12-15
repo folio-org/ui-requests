@@ -39,11 +39,13 @@ describe('PositionLink', () => {
   const renderComponent = ({
     request,
     isTlrEnabled,
+    isValidNotDCBTransaction,
   }) => {
     render(
       <PositionLink
         request={request}
         isTlrEnabled={isTlrEnabled}
+        isValidNotDCBTransaction={isValidNotDCBTransaction}
       />
     );
   };
@@ -80,6 +82,21 @@ describe('PositionLink', () => {
 
     it('should return "No value"', () => {
       expect(screen.getByText('No value')).toBeInTheDocument();
+    });
+  });
+
+  describe('when isValidNotDCBTransaction is false', () => {
+    beforeEach(() => renderComponent({
+      ...normalConfig,
+      isValidNotDCBTransaction: false,
+    }));
+
+    it('should return "No value"', () => {
+      expect(screen.getByText('No value')).toBeInTheDocument();
+    });
+
+    it('should not render position link', () => {
+      expect(screen.queryByTestId(testIds.positionLink)).not.toBeInTheDocument();
     });
   });
 
